@@ -3,9 +3,6 @@ name: Android APK
 on:
   push:
     branches: [main]
-    paths:
-      - 'android/**'
-      - '.github/workflows/android.yml'
   workflow_dispatch:
 
 permissions:
@@ -16,6 +13,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Bundle the web build into the app
+        run: |
+          mkdir -p android/app/src/main/assets/www
+          rsync -a --delete \
+            --exclude 'android' --exclude '.git' --exclude '.github' --exclude 'README.md' \
+            ./ android/app/src/main/assets/www/
+          ls android/app/src/main/assets/www
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -46,6 +51,6 @@ jobs:
         with:
           tag_name: apk-latest
           name: Craft City APK
-          body: Debug build of the Craft City Android shell, rebuilt on every push.
+          body: Debug build of Craft City. Bundles the game, works offline.
           files: craft-city.apk
           prerelease: false

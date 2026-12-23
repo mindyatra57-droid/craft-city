@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<title>Craft City</title>
+<meta name="description" content="A small isometric city builder for your phone. Lay roads, zone land, keep the lights on." />
+<meta name="theme-color" content="#101822" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Craft City" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="icon" href="./icons/icon-192.png" sizes="192x192" />
+<link rel="apple-touch-icon" href="./icons/icon-192.png" />
+<link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+<canvas id="scene" aria-label="City map"></canvas>
+
+<div id="hud">
+  <div class="topbar">
+    <div class="chips">
+      <div class="chip chip-money" id="chip-money">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h10M12 5v14M8 10h8M8 14h8" /></svg>
+        <span id="money">₹0</span>
+      </div>
+      <div class="chip" id="chip-pop">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4" /><path d="M5.5 20c.6-3.6 3.3-5.6 6.5-5.6s5.9 2 6.5 5.6" /></svg>
+        <span id="pop">0</span>
+      </div>
+      <div class="chip chip-date" id="chip-date">
+        <span class="dot" id="daydot"></span>
+        <span id="date">Day 1 · 07:30</span>
+      </div>
+    </div>
+    <div class="topright">
+      <button class="iconbtn" id="btn-speed" aria-label="Game speed">1×</button>
+      <button class="iconbtn" id="btn-menu" aria-label="Menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="meters" id="meters">
+    <div class="meter" data-k="power">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2.5 6.5 13.5H11l-1 8 7.5-11H13z" /></svg>
+      <div class="bar"><i id="bar-power"></i></div>
+      <b id="val-power">0/0</b>
+    </div>
+    <div class="meter" data-k="water">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s-6.5 7.4-6.5 11.2a6.5 6.5 0 0 0 13 0C18.5 10.4 12 3 12 3z" /></svg>
+      <div class="bar"><i id="bar-water"></i></div>
+      <b id="val-water">0/0</b>
+    </div>
+    <div class="meter" data-k="mood">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4" /><path d="M8.6 14.4c.9 1.3 2 2 3.4 2s2.5-.7 3.4-2" /><circle cx="9.2" cy="9.8" r="1" /><circle cx="14.8" cy="9.8" r="1" /></svg>
+      <div class="bar"><i id="bar-mood"></i></div>
+      <b id="val-mood">72</b>
+    </div>
+  </div>
+
+  <div class="hintbar" id="hintbar"><span id="hint">Tap a tool, then tap the map</span></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="toolbar" id="toolbar" role="toolbar" aria-label="Build tools"></div>
+</div>
+
+<div class="sheet" id="sheet-menu" hidden>
+  <div class="sheet-card">
+    <div class="sheet-head">
+      <h2>Craft City</h2>
+      <button class="iconbtn" id="btn-close-menu" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    </div>
+    <div class="sheet-stats" id="sheet-stats"></div>
+    <div class="sheet-actions">
+      <button class="row" id="btn-save"><span>Save now</span><em id="save-state">auto</em></button>
+      <button class="row" id="btn-install" hidden><span>Install on this phone</span><em>add to home screen</em></button>
+      <button class="row" id="btn-help"><span>How to play</span><em></em></button>
+      <button class="row row-danger" id="btn-new"><span>Start a new city</span><em>erases this one</em></button>
+    </div>
+    <p class="sheet-note">Your city saves on this phone every few seconds.</p>
+  </div>
+</div>
+
+<div class="sheet" id="sheet-help" hidden>
+  <div class="sheet-card">
+    <div class="sheet-head">
+      <h2>How to play</h2>
+      <button class="iconbtn" id="btn-close-help" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    </div>
+    <ol class="help-list">
+      <li><b>Drag</b> to look around. <b>Pinch</b> to zoom.</li>
+      <li><b>Tap a tool</b> at the bottom, then <b>tap the map</b> to build. Hold and drag to paint a row of roads.</li>
+      <li>Zones only grow next to a <b>road</b>, and only with <b>power</b> and <b>water</b> nearby.</li>
+      <li>Homes fill with people who need <b>jobs</b>. Shops need <b>residents</b>. Industry needs <b>workers</b>.</li>
+      <li>Parks keep people happy. Industry downwind does not.</li>
+      <li>Every building costs upkeep each day. Taxes come in from people and businesses.</li>
+      <li>In the red? Clear a few things, or take a loan from the menu bar.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="sheet" id="sheet-confirm" hidden>
+  <div class="sheet-card">
+    <h2 id="confirm-title">Start a new city?</h2>
+    <p class="confirm-body" id="confirm-body">This erases the city on this phone and starts a fresh map.</p>
+    <div class="confirm-row">
+      <button class="ghostbtn" id="btn-cancel">Cancel</button>
+      <button class="dangerbtn" id="btn-confirm">Start over</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

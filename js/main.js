@@ -378,8 +378,16 @@ if (params.has('demo')) {
 
 if (params.has('bench')) {
   const frames = Number(params.get('bench')) || 90;
-  buildDemo(state, 11);
-  for (let i = 0; i < 40; i++) tickDay(state);
+  buildDemo(state, Number(params.get('size')) || 13);
+  for (let i = 0; i < 60; i++) tickDay(state);
+  if (params.has('dense')) {
+    // stress fixture: fill every zoned plot to level 3
+    for (let i = 0; i < G * G; i++) {
+      const t = state.type[i];
+      if (t === T.RES || t === T.COM || t === T.IND) state.lvl[i] = 3;
+    }
+    tickDay(state);
+  }
   renderer.centerOnMap();
   camera.zoom = Number(params.get('zoom')) || 1;
   renderer.clampCam();

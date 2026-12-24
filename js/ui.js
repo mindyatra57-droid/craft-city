@@ -133,6 +133,15 @@ export class UI {
     } else {
       this.el.hint.textContent = 'Tap a tool below, then tap the map';
     }
+    this.showHint();
+  }
+
+  showHint() {
+    this.el.hint.style.opacity = '1';
+    clearTimeout(this._hintTimer);
+    this._hintTimer = setTimeout(() => {
+      this.el.hint.style.opacity = '0';
+    }, 8000);
   }
 
   toast(msg, ms = 1900) {

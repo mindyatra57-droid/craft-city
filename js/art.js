@@ -518,26 +518,53 @@ export function drawBuilding(ctx, kind, level, variant, night, seed) {
   }
 
   if (kind === 'factory') {
-    const w = HW * (0.74 + v * 0.12);
-    const d = HH * (0.74 + v * 0.12);
-    const h = 13 + level * 4 + v * 4;
-    const wall = ['#b9b3a4', '#a9a49a', '#c3bcab'][Math.floor(rand() * 3)];
-    const roof = '#6d7378';
+    const w = HW * (0.72 + v * 0.14);
+    const d = HH * (0.72 + v * 0.14);
+    const h = 12 + level * 4 + v * 6;
+    const walls = ['#b9b3a4', '#a9a49a', '#c3bcab', '#a97f6c', '#9d9c93'];
+    const wall = walls[Math.floor(rand() * walls.length)];
+    const roof = ['#6d7378', '#5f666b', '#767c80'][Math.floor(rand() * 3)];
+    const roofStyle = variant % 3; // 0 sawtooth, 1 flat with skylights, 2 shallow gable
     shadowBlob(ctx, w, d, h + 26);
     const top = boxBuilding(ctx, { w, d, h, wall, roof, night, winRows: 1, winCols: 3, litChance: 0.3 });
-    sawtoothRoof(ctx, top, roof, 3);
-    // chimney
-    const cx = w * (0.35 + v * 0.2);
-    ctx.fillStyle = shade('#9a9a92', -0.1);
-    ctx.fillRect(cx, -h - 30, 4.2, 30);
-    ctx.fillStyle = '#d8d3c6';
-    ctx.fillRect(cx, -h - 24, 4.2, 3);
-    ctx.fillStyle = shade('#9a9a92', -0.35);
-    ctx.fillRect(cx, -h - 31, 4.2, 2.4);
-    // storage tank
-    cylinder(ctx, -w * 0.5, -h * 0.2, 5, 2.6, 9, '#b3b7b2');
+    if (roofStyle === 0) {
+      sawtoothRoof(ctx, top, roof, 3);
+    } else if (roofStyle === 1) {
+      ctx.beginPath();
+      ctx.moveTo(0, -d - h);
+      ctx.lineTo(w, -h);
+      ctx.lineTo(0, d - h);
+      ctx.lineTo(-w, -h);
+      ctx.closePath();
+      ctx.fillStyle = roof;
+      ctx.fill();
+      for (let i = -1; i <= 1; i++) {
+        ctx.strokeStyle = rgba('#9fc4d4', 0.55);
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(i * w * 0.42 - w * 0.1, -h + i * d * 0.1 - d * 0.42);
+        ctx.lineTo(i * w * 0.42 + w * 0.42, -h + i * d * 0.1 + d * 0.42);
+        ctx.stroke();
+      }
+    } else {
+      gableRoof(ctx, top, 6, roof);
+    }
+    const chimneyH = 18 + v * 18;
+    const cx = w * (0.3 + v * 0.3);
+    if (variant % 4 !== 3) {
+      ctx.fillStyle = shade('#9a9a92', -0.1);
+      ctx.fillRect(cx, -h - chimneyH, 4.2, chimneyH);
+      ctx.fillStyle = '#d8d3c6';
+      ctx.fillRect(cx, -h - chimneyH + 6, 4.2, 3);
+      ctx.fillStyle = shade('#9a9a92', -0.35);
+      ctx.fillRect(cx, -h - chimneyH - 1, 4.2, 2.4);
+    }
+    if (variant % 2 === 1) {
+      ctx.fillStyle = shade('#9a9a92', -0.05);
+      ctx.fillRect(-w * 0.55, -h - 14, 3.2, 14);
+    }
+    cylinder(ctx, -w * 0.45, -h * 0.18, 4.6, 2.4, 8 + v * 4, '#b3b7b2');
     if (level > 1) {
-      // second shed
       const w2 = w * 0.6;
       const d2 = d * 0.6;
       faceQuad(ctx, { x: -w2 - 2, y: d * 0.3 }, { x: -2, y: d * 0.3 + d2 }, 0, h * 0.75, shade(wall, 0.05));

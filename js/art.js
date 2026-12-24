@@ -329,56 +329,87 @@ export function drawBuilding(ctx, kind, level, variant, night, seed) {
     const walls = ['#e6d8bf', '#d9c9ad', '#cbb99b', '#b4695a', '#a75d4e', '#c9cdcb', '#d5d2c6'];
     const wall = walls[Math.floor(rand() * walls.length)];
     const cols = v > 0.48 ? 3 : 2;
-    const floors = Math.max(3, Math.round(h / 12));
+    const stepped = variant % 3 === 1;
+    const hBase = stepped ? h * 0.6 : h;
+    const floors = Math.max(3, Math.round(hBase / 12));
     const roofCol = ['#6b6f72', '#5c6266', '#7a7d7c'][Math.floor(rand() * 3)];
     shadowBlob(ctx, w, d, h + 6);
     const top = boxBuilding(ctx, {
-      w, d, h, wall, roof: roofCol, night,
+      w, d, h: hBase, wall, roof: roofCol, night,
       winRows: floors, winCols: cols,
       topColor: shade(wall, -0.28),
     });
-    // ground floor plinth so the block sits on something
     faceQuad(ctx, top.L, top.B, 0, 4.2, shade(wall, -0.34));
     faceQuad(ctx, top.B, top.R, 0, 4.2, shade(wall, -0.46));
-    // balcony bands, rhythm depends on the variant
     for (let f = 1; f < floors; f++) {
       if (variant % 3 === 0 && f % 2 === 0) continue;
-      const vv = (f * h) / floors;
-      faceQuad(ctx, { x: -w, y: 0 }, { x: 0, y: d }, vv - 0.6, vv + 1.4, shade(wall, -0.42));
-      ctx.strokeStyle = rgba(shade(wall, 0.3), 0.7);
-      ctx.lineWidth = 0.9;
+      const vv = (f * hBase) / floors;
+      faceQuad(ctx, { x: -w, y: 0 }, { x: 0, y: d }, vv - 0.6, vv + 1.6, shade(wall, -0.44));
+      ctx.strokeStyle = rgba(shade(wall, 0.32), 0.75);
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(-w, -vv - 2.4);
-      ctx.lineTo(0, d - vv - 2.4);
+      ctx.moveTo(-w, -vv - 2.6);
+      ctx.lineTo(0, d - vv - 2.6);
       ctx.stroke();
     }
-    // vertical pilaster on one corner
     if (variant % 2 === 0) {
-      faceQuad(ctx, { x: -w, y: 0 }, { x: -w * 0.86, y: d * 0.14 }, 0, h, shade(wall, 0.1));
+      faceQuad(ctx, { x: -w, y: 0 }, { x: -w * 0.86, y: d * 0.14 }, 0, hBase, shade(wall, 0.1));
     }
-    // roof: parapet, stair box, tank
-    ctx.beginPath();
-    ctx.moveTo(0, -d - h);
-    ctx.lineTo(w, -h);
-    ctx.lineTo(0, d - h);
-    ctx.lineTo(-w, -h);
-    ctx.closePath();
-    ctx.strokeStyle = rgba('#ffffff', 0.18);
-    ctx.lineWidth = 1.4;
-    ctx.stroke();
-    const bx = -w * 0.28;
-    const by = -h - d * 0.18;
-    faceQuad(ctx, { x: bx, y: by }, { x: bx + w * 0.34, y: by + d * 0.34 }, h, h + 5, shade(wall, -0.12));
-    faceQuad(ctx, { x: bx + w * 0.34, y: by + d * 0.34 }, { x: bx + w * 0.68, y: by }, h, h + 5, shade(wall, -0.3));
-    ctx.beginPath();
-    ctx.moveTo(bx, by - h - 5);
-    ctx.lineTo(bx + w * 0.34, by + d * 0.34 - h - 5);
-    ctx.lineTo(bx + w * 0.68, by - h - 5);
-    ctx.lineTo(bx + w * 0.34, by - d * 0.34 - h - 5);
-    ctx.closePath();
-    ctx.fillStyle = roofCol;
-    ctx.fill();
-    cylinder(ctx, w * 0.34, -h - d * 0.06, 3.2, 1.7, 5.5, '#b9b2a2');
+    if (stepped) {
+      const w2 = w * 0.7;
+      const d2 = d * 0.7;
+      faceQuad(ctx, { x: -w2, y: 0 }, { x: 0, y: d2 }, hBase, h, wall);
+      faceQuad(ctx, { x: 0, y: d2 }, { x: w2, y: 0 }, hBase, h, shade(wall, -0.26));
+      const upRows = Math.max(1, Math.round((h - hBase) / 12));
+      for (let r = 0; r < upRows; r++) {
+        const v0 = hBase + 3 + (r * (h - hBase - 4)) / upRows;
+        const lit = night && hash2(r + 3, Math.round(h), 17) < 0.7;
+        const col = night ? (lit ? PAL.winNight : '#2a3038') : PAL.winDay;
+        if (lit) {
+          ctx.save();
+          ctx.shadowColor = WINDOW_NIGHT_GLOW;
+          ctx.shadowBlur = 6;
+        }
+        faceRect(ctx, { x: -w2, y: 0 }, { x: 0, y: d2 }, 0.2, 0.42, v0, v0 + 3.4, col);
+        faceRect(ctx, { x: -w2, y: 0 }, { x: 0, y: d2 }, 0.58, 0.8, v0, v0 + 3.4, col);
+        if (lit) ctx.restore();
+      }
+      ctx.beginPath();
+      ctx.moveTo(0, -d2 - h);
+      ctx.lineTo(w2, -h);
+      ctx.lineTo(0, d2 - h);
+      ctx.lineTo(-w2, -h);
+      ctx.closePath();
+      ctx.fillStyle = shade(roofCol, 0.06);
+      ctx.fill();
+      ctx.strokeStyle = rgba('#ffffff', 0.16);
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      cylinder(ctx, w2 * 0.3, -h - d2 * 0.1, 2.8, 1.5, 4.5, '#b9b2a2');
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(0, -d - h);
+      ctx.lineTo(w, -h);
+      ctx.lineTo(0, d - h);
+      ctx.lineTo(-w, -h);
+      ctx.closePath();
+      ctx.strokeStyle = rgba('#ffffff', 0.18);
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      const bx = -w * 0.28;
+      const by = -h - d * 0.18;
+      faceQuad(ctx, { x: bx, y: by }, { x: bx + w * 0.34, y: by + d * 0.34 }, h, h + 5, shade(wall, -0.12));
+      faceQuad(ctx, { x: bx + w * 0.34, y: by + d * 0.34 }, { x: bx + w * 0.68, y: by }, h, h + 5, shade(wall, -0.3));
+      ctx.beginPath();
+      ctx.moveTo(bx, by - h - 5);
+      ctx.lineTo(bx + w * 0.34, by + d * 0.34 - h - 5);
+      ctx.lineTo(bx + w * 0.68, by - h - 5);
+      ctx.lineTo(bx + w * 0.34, by - d * 0.34 - h - 5);
+      ctx.closePath();
+      ctx.fillStyle = roofCol;
+      ctx.fill();
+      cylinder(ctx, w * 0.34, -h - d * 0.06, 3.2, 1.7, 5.5, '#b9b2a2');
+    }
     return;
   }
 

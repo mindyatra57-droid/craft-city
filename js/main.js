@@ -370,6 +370,7 @@ if (params.has('demo')) {
     state.day++;
   }
   state.hour = params.has('hour') ? Number(params.get('hour')) : 8.5;
+  state.speed = params.has('play') ? 1 : 0; // a frozen clock unless asked to run
   renderer.centerOnMap();
   camera.zoom = Number(params.get('zoom')) || 0.85;
   renderer.clampCam();
@@ -393,6 +394,8 @@ if (params.has('bench')) {
   renderer.clampCam();
   const times = [];
   const env = lightEnv(state.hour);
+  // warm up: bake the sprites first so the measurement is steady-state frames
+  for (let i = 0; i < 4; i++) renderer.draw(state, env, { particles: [], highlight: null });
   for (let i = 0; i < frames; i++) {
     const t0 = performance.now();
     renderer.draw(state, env, { particles: [], highlight: null });
